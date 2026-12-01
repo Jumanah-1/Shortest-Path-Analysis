@@ -124,6 +124,64 @@ public class BellmanFordTest {
         check("Single vertex graph",
                 r8.distances().get("A") == 0L
                         && !r8.hasNegativeCycle());
+        // Test 13: Multiple alternative paths
+        Graph g9 = new Graph();
+        g9.addEdge("A", "B", 10);
+        g9.addEdge("A", "C", 2);
+        g9.addEdge("C", "B", 3);
+        g9.addEdge("B", "D", 1);
+        g9.addEdge("C", "D", 20);
+
+        var r9 = BellmanFord.bellmanFord(g9, "A");
+
+        check("Multiple alternative paths",
+                r9.distances().get("D") == 6L
+                        && BellmanFord.reconstructPath(r9, "A", "D")
+                        .equals(List.of("A", "C", "B", "D")));
+
+        // Test 14: Parallel edges
+        Graph g10 = new Graph();
+        g10.addEdge("A", "B", 10);
+        g10.addEdge("A", "B", 3);
+        g10.addEdge("A", "B", 7);
+
+        var r10 = BellmanFord.bellmanFord(g10, "A");
+
+        check("Parallel edges",
+                r10.distances().get("B") == 3L);
+
+        // Test 15: Large edge weights
+        Graph g11 = new Graph();
+        g11.addEdge("A", "B", Integer.MAX_VALUE);
+        g11.addEdge("B", "C", Integer.MAX_VALUE);
+
+        var r11 = BellmanFord.bellmanFord(g11, "A");
+
+        check("Large edge weights",
+                r11.distances().get("C") == 4294967294L);
+
+        // Test 16: Negative self-loop
+        Graph g12 = new Graph();
+        g12.addEdge("A", "A", -1);
+
+        var r12 = BellmanFord.bellmanFord(g12, "A");
+
+        check("Negative self-loop",
+                r12.hasNegativeCycle());
+
+        // Test 17: Incorrect source with zero distance
+        Graph g13 = new Graph();
+        g13.addEdge("A", "B", 0);
+        g13.addEdge("B", "C", 5);
+
+        var r13 = BellmanFord.bellmanFord(g13, "A");
+
+        check("Incorrect source rejection",
+                r13.distances().get("B") == 0L
+                        && BellmanFord.reconstructPath(r13, "B", "C")
+                        .isEmpty()
+                        && BellmanFord.reconstructPath(r13, "A", "C")
+                        .equals(List.of("A", "B", "C")));
 
         System.out.println("----------------------------");
         System.out.println("Passed: " + passed);

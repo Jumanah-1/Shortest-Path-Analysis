@@ -94,15 +94,24 @@ The implementation supports:
 
 Path reconstruction is disabled when a reachable
 negative cycle is detected.
-
+The result stores the original source vertex to
+prevent incorrect shortest path reconstruction.
 ## 7. Testing Results
 
-Total tests: 12
-Passed: 12
+Total tests: 17
+Passed: 17
 Failed: 0
 Success rate: 100%
 
 All implemented test cases passed successfully.
+
+Additional edge-case tests:
+
+- Multiple alternative paths.
+- Parallel edges.
+- Large edge weights.
+- Negative self-loop.
+- Incorrect source rejection.
 
 ## 8. Experimental Methodology
 
@@ -138,16 +147,16 @@ Graph generation was excluded from execution timing.
 
 | Graph Type | Vertices | Edges | Average Time (ms) |
 |------------|----------|-------|-------------------|
-| Sparse | 100 | 300 | 0.8909 |
-| Sparse | 250 | 750 | 1.1476 |
-| Sparse | 500 | 1500 | 3.0026 |
-| Sparse | 1000 | 3000 | 2.4118 |
-| Sparse | 2000 | 6000 | 4.7709 |
-| Dense | 100 | 2475 | 0.6994 |
-| Dense | 250 | 15562 | 8.8553 |
-| Dense | 500 | 62375 | 22.6619 |
-| Dense | 1000 | 249750 | 97.9453 |
-| Dense | 2000 | 999500 | 348.6342 |
+| Sparse | 100 | 300 | 1.0836 |
+| Sparse | 250 | 750 | 1.1850 |
+| Sparse | 500 | 1500 | 1.5636 |
+| Sparse | 1000 | 3000 | 3.6557 |
+| Sparse | 2000 | 6000 | 5.6774 |
+| Dense | 100 | 2475 | 0.8495 |
+| Dense | 250 | 15562 | 7.0046 |
+| Dense | 500 | 62375 | 20.8537 |
+| Dense | 1000 | 249750 | 88.0282 |
+| Dense | 2000 | 999500 | 348.1298 |
 
 ## 10. Performance Discussion
 
@@ -155,7 +164,7 @@ The experimental results show that graph density
 has a significant impact on execution time.
 
 For 2000 vertices, the dense graph required
-approximately 73 times more execution time
+approximately 61.3 times more execution time
 than the sparse graph.
 
 Small fluctuations in execution time may result
@@ -190,7 +199,7 @@ Bellman-Ford successfully calculates shortest paths
 in weighted graphs and detects reachable negative
 cycles.
 
-All 12 implemented correctness tests passed.
+All 17 implemented correctness tests passed.
 
 The performance experiments demonstrate the
 impact of graph size and density on execution time.

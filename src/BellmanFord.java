@@ -7,7 +7,8 @@ public class BellmanFord {
     public record Result(
             Map<String, Long> distances,
             Map<String, String> previous,
-            boolean hasNegativeCycle
+            boolean hasNegativeCycle,
+            String source
     ) {}
 
     public static Result bellmanFord(Graph graph, String start) {
@@ -70,11 +71,11 @@ public class BellmanFord {
                     sourceDistance + edge.weight()
                             < distances.get(edge.destination())) {
 
-                return new Result(distances, previous, true);
+                return new Result(distances, previous, true, start);
             }
         }
 
-        return new Result(distances, previous, false);
+        return new Result(distances, previous, false, start);
     }
 
     public static List<String> reconstructPath(
@@ -86,9 +87,9 @@ public class BellmanFord {
             );
         }
 
-        if (!result.distances().containsKey(start) ||
+        // Validate the original source vertex.
+        if (!Objects.equals(result.source(), start) ||
                 !result.distances().containsKey(destination) ||
-                result.distances().get(start) != 0L ||
                 result.distances().get(destination) == INF) {
 
             return Collections.emptyList();
