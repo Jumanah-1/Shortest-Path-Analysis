@@ -1,162 +1,188 @@
-# Dijkstra's Algorithm
+# Dijkstra's Shortest Path Algorithm
 
-## 1. Overview
+## 1. Problem Description
 
-Dijkstra's algorithm is a greedy algorithm used to find
-the shortest paths from a single source vertex to all
-other vertices in a weighted graph with non-negative
-edge weights.
+The Shortest Path Problem aims to find the minimum-cost path
+between vertices in a weighted graph.
 
-## 2. Graph Representation
+It has practical applications in navigation systems, computer
+networks, transportation, and route optimization.
 
-The graph is implemented using an adjacency list.
+## 2. Algorithm Overview
+
+Dijkstra's algorithm is a greedy algorithm that computes the
+shortest distances from a starting vertex to all reachable
+vertices in a weighted graph with non-negative edge weights.
+
+The implementation uses Java and a min-heap PriorityQueue
+to efficiently select the vertex with the smallest distance.
+
+## 3. Graph Representation
+
+The graph is represented using an adjacency list.
 
 Supported features:
 
-- Directed graphs.
-- Undirected graphs.
+- Directed and undirected graphs.
 - Weighted edges.
 - Isolated vertices.
-- Negative weights for Bellman-Ford compatibility.
+- Positive, negative, and zero-weight edges.
 
-Dijkstra's algorithm rejects graphs containing negative
-edge weights.
+Negative weights are supported by the Graph structure but
+are rejected by Dijkstra's algorithm.
 
-## 3. Implementation
+## 4. Pseudocode
 
-The implementation uses Python and the following
-built-in modules:
+```text
+DIJKSTRA(Graph, start):
 
-- heapq: Min-heap priority queue.
-- itertools: Unique insertion ordering.
-- math: Infinity representation.
+    Validate the starting vertex
+    Reject negative edge weights
 
-The algorithm maintains:
+    FOR each vertex v in Graph:
+        distance[v] = infinity
+        previous[v] = null
 
-- A distance dictionary.
-- A predecessor dictionary.
-- A priority queue.
+    distance[start] = 0
 
-## 4. Algorithm Steps
+    Create an empty min-priority queue Q
+    Insert (start, 0) into Q
 
-1. Initialize all vertex distances to infinity.
-2. Set the source vertex distance to zero.
-3. Insert the source into the priority queue.
-4. Extract the vertex with the smallest distance.
-5. Ignore outdated priority queue entries.
-6. Relax all neighboring edges.
-7. Update distances and predecessors when a shorter
-   path is discovered.
-8. Repeat until the priority queue is empty.
-9. Return the distances and predecessors.
+    WHILE Q is not empty:
+
+        (u, currentDistance) = ExtractMin(Q)
+
+        IF currentDistance > distance[u]:
+            CONTINUE
+
+        FOR each edge (u, v, weight):
+
+            newDistance = distance[u] + weight
+
+            IF newDistance < distance[v]:
+
+                distance[v] = newDistance
+                previous[v] = u
+
+                Insert (v, newDistance) into Q
+
+    RETURN distance, previous
+```
 
 ## 5. Path Reconstruction
 
-The reconstruct_path function retrieves the shortest
-path by following the predecessor dictionary from
-the destination back to the source.
+```text
+RECONSTRUCT_PATH(previous, start, destination):
 
-If the destination is unreachable, the function
-returns an empty list.
+    IF start or destination does not exist:
+        RETURN empty path
+
+    path = empty list
+    current = destination
+
+    WHILE current is not null:
+
+        Append current to path
+
+        IF current equals start:
+            Reverse path
+            RETURN path
+
+        current = previous[current]
+
+    RETURN empty path
+```
 
 ## 6. Complexity Analysis
 
 Let:
 
-- V = Number of vertices.
-- E = Number of edges.
+- V = number of vertices.
+- E = number of stored edges.
 
 ### Time Complexity
 
-| Operation | Complexity |
-|---|---|
-| Vertex initialization | O(V) |
-| Negative weight validation | O(E) |
-| Edge relaxation | O(E) |
-| Priority queue operations | O(E log(E+1)) |
+- Distance initialization: O(V)
+- Negative-weight validation: O(V + E)
+- Edge relaxation: O(E)
+- Priority queue operations: O(E log(E + 1))
 
-Overall time complexity:
+The overall time complexity is:
 
-O(V + E log(E+1))
+O(V + E log(E + 1))
 
-For simple graphs, the commonly used upper bound is:
+For simple graphs, it is commonly expressed as:
 
 O((V + E) log V)
 
 ### Space Complexity
 
-| Component | Complexity |
-|---|---|
-| Adjacency list | O(V + E) |
-| Distance dictionary | O(V) |
-| Predecessor dictionary | O(V) |
-| Priority queue | O(E + 1) |
-| Path reconstruction | O(V) |
+- Adjacency list: O(V + E)
+- Distance map: O(V)
+- Previous vertex map: O(V)
+- Priority queue: O(E + 1)
 
 Overall space complexity:
 
 O(V + E)
 
-## 7. Testing and Validation
+### Path Reconstruction Complexity
 
-### Graph Structure Tests
+- Time: O(V)
+- Space: O(V)
 
-| Test Case | Result |
-|---|---|
-| Directed graph | PASSED |
-| Undirected graph | PASSED |
-| Negative weights | PASSED |
-| Isolated vertex | PASSED |
-| Empty graph | PASSED |
-| Duplicate vertex | PASSED |
+## 7. Testing Results
 
-### Dijkstra Algorithm Tests
+| Test Category | Passed | Total |
+|---------------|--------|-------|
+| Graph Tests | 6 | 6 |
+| Dijkstra Tests | 11 | 11 |
+| Total | 17 | 17 |
 
-| Test Case | Result |
-|---|---|
-| Shortest distances | PASSED |
-| Path reconstruction | PASSED |
-| Unreachable vertex | PASSED |
-| Negative weights | PASSED |
-| Invalid starting vertex | PASSED |
-| Start equals destination | PASSED |
-| Zero-weight edges | PASSED |
-| Undirected graph | PASSED |
-| Distance update | PASSED |
-| Equal-cost paths | PASSED |
-| Empty graph | PASSED |
+All 17 correctness tests passed successfully.
 
-Total tests: 17
-Passed: 17
-Failed: 0
-Success rate: 100%
+Tested cases include:
 
-## 8. Limitations
+- Directed graphs.
+- Undirected graphs.
+- Negative weights.
+- Isolated vertices.
+- Empty graphs.
+- Duplicate vertices.
+- Shortest distances.
+- Path reconstruction.
+- Unreachable vertices.
+- Invalid starting vertices.
+- Start equals destination.
+- Zero-weight edges.
+- Distance updates.
+- Equal-cost paths.
 
-- Dijkstra's algorithm does not support negative
-  edge weights.
+## 8. Compilation and Execution
+
+```bash
+javac -d out src/Graph.java src/Dijkstra.java tests/GraphTest.java tests/DijkstraTest.java
+
+java -cp out GraphTest
+
+java -cp out DijkstraTest
+```
+
+## 9. Limitations
+
+- Dijkstra's algorithm does not support negative edge weights.
 - Unreachable vertices retain an infinite distance.
-- Multiple shortest paths may exist with equal costs.
-  The implementation returns one valid shortest path.
-
-## 9. Running the Tests
-
-Run the following commands from the project root:
-
-    python -m tests.test_graph
-    python -m tests.test_dijkstra
+- Invalid starting vertices are rejected.
 
 ## 10. Integration
 
-The Graph class provides a shared graph structure
-for both Dijkstra and Bellman-Ford algorithms.
+The shared Graph class can be used by both Dijkstra and
+Bellman-Ford algorithms.
 
-The Dijkstra function returns:
+Dijkstra returns a Result object containing:
 
-    distances, previous
+- distances: Map<String, Double>
+- previous: Map<String, String>
 
-The reconstruct_path function returns a list of
-vertices representing the shortest path.
-
-Integration with Bellman-Ford and the visualization
-interface is pending team coordination.
+Experimental performance comparison and final integration
+will be completed as part of the team project.
