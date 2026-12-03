@@ -2,10 +2,10 @@ import java.util.*;
 
 public class BellmanFord {
 
-    public static final long INF = Long.MAX_VALUE;
+    public static final double INF = Double.POSITIVE_INFINITY;
 
     public record Result(
-            Map<String, Long> distances,
+            Map<String, Double> distances,
             Map<String, String> previous,
             boolean hasNegativeCycle,
             String source
@@ -19,10 +19,10 @@ public class BellmanFord {
             );
         }
 
-        List<String> vertices = graph.getVertices();
+        Set<String> vertices = graph.getVertices();
         List<Graph.Edge> edges = graph.getEdges();
 
-        Map<String, Long> distances = new LinkedHashMap<>();
+        Map<String, Double> distances = new LinkedHashMap<>();
         Map<String, String> previous = new LinkedHashMap<>();
 
         for (String vertex : vertices) {
@@ -30,7 +30,7 @@ public class BellmanFord {
             previous.put(vertex, null);
         }
 
-        distances.put(start, 0L);
+        distances.put(start, 0.0);
 
         // Relax all edges V - 1 times.
         for (int i = 0; i < vertices.size() - 1; i++) {
@@ -39,18 +39,18 @@ public class BellmanFord {
 
             for (Graph.Edge edge : edges) {
 
-                long sourceDistance = distances.get(edge.source());
+                double sourceDistance = distances.get(edge.source);
 
                 if (sourceDistance == INF) {
                     continue;
                 }
 
-                long newDistance = sourceDistance + edge.weight();
+                double newDistance = sourceDistance + edge.weight;
 
-                if (newDistance < distances.get(edge.destination())) {
+                if (newDistance < distances.get(edge.destination)) {
 
-                    distances.put(edge.destination(), newDistance);
-                    previous.put(edge.destination(), edge.source());
+                    distances.put(edge.destination, newDistance);
+                    previous.put(edge.destination, edge.source);
 
                     updated = true;
                 }
@@ -65,11 +65,11 @@ public class BellmanFord {
         // Detect reachable negative-weight cycles.
         for (Graph.Edge edge : edges) {
 
-            long sourceDistance = distances.get(edge.source());
+            double sourceDistance = distances.get(edge.source);
 
             if (sourceDistance != INF &&
-                    sourceDistance + edge.weight()
-                            < distances.get(edge.destination())) {
+                    sourceDistance + edge.weight
+                            < distances.get(edge.destination)) {
 
                 return new Result(distances, previous, true, start);
             }

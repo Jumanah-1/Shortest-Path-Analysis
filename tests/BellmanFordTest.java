@@ -182,7 +182,32 @@ public class BellmanFordTest {
                         .isEmpty()
                         && BellmanFord.reconstructPath(r13, "A", "C")
                         .equals(List.of("A", "B", "C")));
+        // Test 18: Positive decimal weights
+        Graph g14 = new Graph();
+        g14.addEdge("A", "B", 1.2);
+        g14.addEdge("B", "C", 2.4);
+        g14.addEdge("A", "C", 5.5);
 
+        var r14 = BellmanFord.bellmanFord(g14, "A");
+
+        check("Positive decimal weights",
+                Math.abs(r14.distances().get("C") - 3.6) < 1e-9
+                        && BellmanFord.reconstructPath(r14, "A", "C")
+                        .equals(List.of("A", "B", "C")));
+
+        // Test 19: Negative decimal weights
+        Graph g15 = new Graph();
+        g15.addEdge("A", "B", 2.5);
+        g15.addEdge("B", "C", -1.3);
+        g15.addEdge("A", "C", 4.0);
+
+        var r15 = BellmanFord.bellmanFord(g15, "A");
+
+        check("Negative decimal weights",
+                Math.abs(r15.distances().get("C") - 1.2) < 1e-9
+                        && !r15.hasNegativeCycle()
+                        && BellmanFord.reconstructPath(r15, "A", "C")
+                        .equals(List.of("A", "B", "C")));
         System.out.println("----------------------------");
         System.out.println("Passed: " + passed);
         System.out.println("Failed: " + failed);

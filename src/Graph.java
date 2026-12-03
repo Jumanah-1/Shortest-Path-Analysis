@@ -2,7 +2,18 @@ import java.util.*;
 
 public class Graph {
 
-    public record Edge(String source, String destination, int weight) {}
+    public static class Edge {
+
+        public final String source;
+        public final String destination;
+        public final double weight;
+
+        public Edge(String source, String destination, double weight) {
+            this.source = source;
+            this.destination = destination;
+            this.weight = weight;
+        }
+    }
 
     private final Map<String, List<Edge>> adjacencyList;
     private final boolean directed;
@@ -20,30 +31,36 @@ public class Graph {
         adjacencyList.putIfAbsent(vertex, new ArrayList<>());
     }
 
-    public void addEdge(String source, String destination, int weight) {
+    public void addEdge(String source, String destination, double weight) {
+
         addVertex(source);
         addVertex(destination);
 
-        adjacencyList.get(source)
-                .add(new Edge(source, destination, weight));
+        adjacencyList.get(source).add(
+                new Edge(source, destination, weight)
+        );
 
         if (!directed) {
-            adjacencyList.get(destination)
-                    .add(new Edge(destination, source, weight));
+            adjacencyList.get(destination).add(
+                    new Edge(destination, source, weight)
+            );
         }
     }
 
-    public List<String> getVertices() {
-        return new ArrayList<>(adjacencyList.keySet());
-    }
-
     public List<Edge> getNeighbors(String vertex) {
-        return Collections.unmodifiableList(
-                adjacencyList.getOrDefault(vertex, Collections.emptyList())
+        return new ArrayList<>(
+                adjacencyList.getOrDefault(
+                        vertex, Collections.emptyList()
+                )
         );
     }
 
+    public Set<String> getVertices() {
+        return new LinkedHashSet<>(adjacencyList.keySet());
+    }
+
     public List<Edge> getEdges() {
+
         List<Edge> edges = new ArrayList<>();
 
         for (List<Edge> neighbors : adjacencyList.values()) {
