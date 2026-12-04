@@ -1,4 +1,4 @@
-# Dijkstra's Shortest Path Algorithm
+﻿# Dijkstra's Shortest Path Algorithm
 
 ## 1. Problem Description
 
@@ -66,13 +66,18 @@ DIJKSTRA(Graph, start):
 
                 Insert (v, newDistance) into Q
 
-    RETURN distance, previous
+    RETURN distance, previous, source
 ```
 
 ## 5. Path Reconstruction
 
 ```text
-RECONSTRUCT_PATH(previous, start, destination):
+RECONSTRUCT_PATH(result, start, destination):
+
+    IF start != result.source:
+        RETURN empty path
+
+    previous = result.previous
 
     IF start or destination does not exist:
         RETURN empty path
@@ -136,10 +141,10 @@ O(V + E)
 | Test Category | Passed | Total |
 |---------------|--------|-------|
 | Graph Tests | 6 | 6 |
-| Dijkstra Tests | 11 | 11 |
-| Total | 17 | 17 |
+| Dijkstra Tests | 12 | 12 |
+| Total | 18 | 18 |
 
-All 17 correctness tests passed successfully.
+All 18 correctness tests passed successfully.
 
 Tested cases include:
 
@@ -157,6 +162,7 @@ Tested cases include:
 - Zero-weight edges.
 - Distance updates.
 - Equal-cost paths.
+- Invalid path source.
 
 ## 8. Compilation and Execution
 
@@ -183,6 +189,7 @@ Dijkstra returns a Result object containing:
 
 - distances: Map<String, Double>
 - previous: Map<String, String>
+- source: String
 
 Experimental performance comparison and final integration
 will be completed as part of the team project.

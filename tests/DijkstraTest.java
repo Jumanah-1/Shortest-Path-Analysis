@@ -5,6 +5,7 @@ public class DijkstraTest {
     private static int passed = 0;
 
     private static void check(boolean condition, String name) {
+
         if (!condition) {
             throw new AssertionError("FAILED: " + name);
         }
@@ -14,6 +15,7 @@ public class DijkstraTest {
     }
 
     private static void expectError(Runnable action, String name) {
+
         try {
             action.run();
         } catch (IllegalArgumentException e) {
@@ -48,7 +50,7 @@ public class DijkstraTest {
 
         // Test 2: Path reconstruction
         check(
-            Dijkstra.reconstructPath(result.previous, "A", "D")
+            Dijkstra.reconstructPath(result, "A", "D")
                 .equals(Arrays.asList("A", "C", "B", "D")),
             "Path reconstruction"
         );
@@ -56,7 +58,7 @@ public class DijkstraTest {
         // Test 3: Unreachable vertex
         check(
             Double.isInfinite(result.distances.get("E")) &&
-            Dijkstra.reconstructPath(result.previous, "A", "E").isEmpty(),
+            Dijkstra.reconstructPath(result, "A", "E").isEmpty(),
             "Unreachable vertex"
         );
 
@@ -77,7 +79,7 @@ public class DijkstraTest {
 
         // Test 6: Start equals destination
         check(
-            Dijkstra.reconstructPath(result.previous, "A", "A")
+            Dijkstra.reconstructPath(result, "A", "A")
                 .equals(Collections.singletonList("A")),
             "Start equals destination"
         );
@@ -102,6 +104,7 @@ public class DijkstraTest {
 
         // Test 9: Distance update
         Graph update = new Graph();
+
         update.addEdge("A", "B", 10);
         update.addEdge("A", "C", 2);
         update.addEdge("C", "B", 1);
@@ -113,6 +116,7 @@ public class DijkstraTest {
 
         // Test 10: Equal-cost paths
         Graph equal = new Graph();
+
         equal.addEdge("A", "B", 2);
         equal.addEdge("A", "C", 2);
         equal.addEdge("B", "D", 3);
@@ -121,7 +125,7 @@ public class DijkstraTest {
         Dijkstra.Result equalResult = Dijkstra.dijkstra(equal, "A");
 
         List<String> equalPath = Dijkstra.reconstructPath(
-            equalResult.previous, "A", "D"
+            equalResult, "A", "D"
         );
 
         check(
@@ -139,6 +143,27 @@ public class DijkstraTest {
             "Empty graph"
         );
 
-        System.out.println("\nTotal: " + passed + "/11 tests passed.");
+        // Test 12: Invalid path source
+        testInvalidPathSource();
+
+        System.out.println(
+            "\nTotal: " + passed + "/12 tests passed."
+        );
+    }
+
+    private static void testInvalidPathSource() {
+
+        Graph graph = new Graph(true);
+
+        graph.addEdge("A", "B", 2);
+        graph.addEdge("B", "C", 3);
+
+        Dijkstra.Result result = Dijkstra.dijkstra(graph, "A");
+
+        List<String> path = Dijkstra.reconstructPath(
+            result, "B", "C"
+        );
+
+        check(path.isEmpty(), "Invalid path source");
     }
 }

@@ -3,17 +3,23 @@ import java.util.*;
 public class Dijkstra {
 
     public static class Result {
+
         public final Map<String, Double> distances;
         public final Map<String, String> previous;
+        public final String source;
 
         public Result(Map<String, Double> distances,
-                      Map<String, String> previous) {
+                      Map<String, String> previous,
+                      String source) {
+
             this.distances = distances;
             this.previous = previous;
+            this.source = source;
         }
     }
 
     private static class Node {
+
         String vertex;
         double distance;
 
@@ -33,7 +39,7 @@ public class Dijkstra {
             );
         }
 
-        // Dijkstra does not support negative weights
+        // Dijkstra does not support negative weights.
         for (Graph.Edge edge : graph.getEdges()) {
             if (edge.weight < 0) {
                 throw new IllegalArgumentException(
@@ -82,9 +88,25 @@ public class Dijkstra {
             }
         }
 
-        return new Result(distances, previous);
+        return new Result(distances, previous, start);
     }
 
+    // Path reconstruction with original source validation.
+    public static List<String> reconstructPath(
+            Result result,
+            String start,
+            String destination) {
+
+        if (!Objects.equals(result.source, start)) {
+            return Collections.emptyList();
+        }
+
+        return reconstructPath(
+            result.previous, start, destination
+        );
+    }
+
+    // Legacy method retained for backward compatibility.
     public static List<String> reconstructPath(
             Map<String, String> previous,
             String start,
@@ -92,6 +114,7 @@ public class Dijkstra {
 
         if (!previous.containsKey(start) ||
             !previous.containsKey(destination)) {
+
             return Collections.emptyList();
         }
 
@@ -103,6 +126,7 @@ public class Dijkstra {
             path.add(current);
 
             if (current.equals(start)) {
+
                 Collections.reverse(path);
                 return path;
             }
