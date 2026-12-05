@@ -3,6 +3,7 @@ import java.util.*;
 public class Graph {
 
     public static class Edge {
+
         public final String source;
         public final String destination;
         public final double weight;
@@ -31,23 +32,26 @@ public class Graph {
     }
 
     public void addEdge(String source, String destination, double weight) {
+
         addVertex(source);
         addVertex(destination);
 
         adjacencyList.get(source).add(
-            new Edge(source, destination, weight)
+                new Edge(source, destination, weight)
         );
 
         if (!directed) {
             adjacencyList.get(destination).add(
-                new Edge(destination, source, weight)
+                    new Edge(destination, source, weight)
             );
         }
     }
 
     public List<Edge> getNeighbors(String vertex) {
         return new ArrayList<>(
-            adjacencyList.getOrDefault(vertex, Collections.emptyList())
+                adjacencyList.getOrDefault(
+                        vertex, Collections.emptyList()
+                )
         );
     }
 
@@ -56,6 +60,7 @@ public class Graph {
     }
 
     public List<Edge> getEdges() {
+
         List<Edge> edges = new ArrayList<>();
 
         for (List<Edge> neighbors : adjacencyList.values()) {
@@ -63,5 +68,13 @@ public class Graph {
         }
 
         return edges;
+    }
+
+    public boolean containsVertex(String vertex) {
+        return adjacencyList.containsKey(vertex);
+    }
+
+    public int getVertexCount() {
+        return adjacencyList.size();
     }
 }
